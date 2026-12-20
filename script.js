@@ -180,7 +180,24 @@
            }
        }
    };
-   
+   async function getTeamBudgets() {
+    const { data, error } = await _supabase
+        .from('team_budgets')
+        .select('*');
+
+    if (error) {
+        console.error('خطا در خواندن بودجه‌ها:', error);
+        return {};
+    }
+
+    const budgetsObj = {};
+    if (data) {
+        data.forEach(item => {
+            budgetsObj[item.id] = item.budget;
+        });
+    }
+    return budgetsObj;
+}
    // ذخیره یا بروزرسانی بودجه تیم توسط ادمین در دیتابیس
    async function saveTeamBudget(teamId) {
        const inputEl = document.getElementById(`budget_input_${teamId}`);
@@ -206,7 +223,12 @@
        alert('بودجه تیم با موفقیت در فضای ابری بروزرسانی شد.');
        updateBudgetDisplay();
    }
-   
+   const TEAMS_LIST = [
+    { id: 'mancity', name: 'منچستر سیتی', budget: 3000 },
+    { id: 'realmadrid', name: 'رئال مادرید', budget: 3000 },
+    { id: 'psg', name: 'پاری سن ژرمن', budget: 3000 },
+    { id: 'juventus', name: 'یوونتوس', budget: 3000 }
+];
    // نمایش بودجه در بالای صفحه و بخش تنظیمات ادمین به صورت آنلاین
    async function updateBudgetDisplay() {
        const budgets = await getTeamBudgets();
